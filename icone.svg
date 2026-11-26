@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a55"/>
+      <stop offset="1" stop-color="#1a2233"/>
+    </linearGradient>
+    <linearGradient id="carga" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4cd38a"/>
+      <stop offset="1" stop-color="#8be3a8"/>
+    </linearGradient>
+  </defs>
+  <!-- fundo -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#fundo)"/>
+  <!-- fone (arco + conchas) -->
+  <path d="M34 62 V54 a30 30 0 0 1 60 0 V62" fill="none" stroke="#e8edf5" stroke-width="7" stroke-linecap="round"/>
+  <rect x="26" y="56" width="16" height="24" rx="6" fill="#e8edf5"/>
+  <rect x="86" y="56" width="16" height="24" rx="6" fill="#e8edf5"/>
+  <!-- bateria -->
+  <rect x="28" y="86" width="64" height="26" rx="7" fill="none" stroke="#e8edf5" stroke-width="5"/>
+  <rect x="94" y="93" width="7" height="12" rx="2.5" fill="#e8edf5"/>
+  <rect x="34" y="92" width="38" height="14" rx="3" fill="url(#carga)"/>
+</svg>

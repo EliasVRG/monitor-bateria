@@ -1,0 +1,6 @@
+# Libera acesso HID (somente leitura/escrita dos canais HID) ao usuario logado
+# para o receptor do mouse (Compx 25a7:fa61) e o fone H2015 Pro (373b:11cb).
+KERNEL=="hidraw*", ATTRS{idVendor}=="25a7", ATTRS{idProduct}=="fa61", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="373b", ATTRS{idProduct}=="11cb", TAG+="uaccess"
+# Porta serial (CDC ACM) do dongle do fone, possivel canal de configuracao/bateria
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="373b", ATTRS{idProduct}=="11cb", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
