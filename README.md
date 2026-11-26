@@ -44,11 +44,12 @@ O dongle tem uma porta serial (CDC ACM). Quando o fone se conecta, ele envia:
 03 02 a1             fone ligou
 03 02 a3             fone conectou ao dongle
 04 00 83 00 XX       bateria: XX = porcentagem (0x28 = 40%)
-04 00 83 00 e4       repetido a cada ~10 s enquanto carrega (NÃO é a porcentagem)
+04 00 83 00 e4       cabo de carga ligado: repetido a cada ~10 s por ~1 min (NÃO é a porcentagem)
 ```
 
-No 2.4G o dongle só informa a bateria na conexão. **Para atualizar, desligue e ligue o fone.**
-Enquanto carrega, a janela mantém a última porcentagem real e mostra "⚡ carregando".
+No 2.4G o dongle só informa a bateria quando o fone conecta e quando o cabo de carga é
+retirado. **Para atualizar, desligue e ligue o fone.** Enquanto carrega, a janela mantém a
+última porcentagem real e mostra "⚡ carregando" até o cabo sair.
 
 No Bluetooth, o fone informa a bateria em passos de 10%, arredondando para cima
 (40% real aparece como 50%).

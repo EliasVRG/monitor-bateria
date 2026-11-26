@@ -180,9 +180,10 @@ class Fone:
                         registrar("fone-pacotes.log", f"{fds[fd]} {d.hex(' ')}")
                         bat = bateria_do_pacote(d)
                         if bat == "carregando":
-                            self._salvar(carga_em=time.time())
-                        elif bat is not None:
-                            self._salvar(pct=bat, fonte="2.4G", quando=time.time())
+                            self._salvar(carregando=True)
+                        elif bat is not None:   # ao tirar o cabo chega a % real
+                            self._salvar(pct=bat, fonte="2.4G", quando=time.time(),
+                                         carregando=False)
             except OSError:
                 pass
             finally:
@@ -195,14 +196,15 @@ class Fone:
             ultima = self._ultima()
             if not ultima or ultima["pct"] != bt:
                 registrar("fone-bluetooth.log", f"{bt}%")
-            self._salvar(pct=bt, fonte="Bluetooth", quando=time.time())
+            self._salvar(pct=bt, fonte="Bluetooth", quando=time.time(), carregando=False)
             return Leitura(conectado=True, porcentagem=bt, detalhe="Conectado via Bluetooth")
 
         ultima = self._ultima() or {}
         dongle = achar_hidraw(*FONE_ID, interface=3) is not None
         modo = "Conectado via dongle 2.4G" if dongle else "Desconectado"
-        # enquanto carrega, o dongle repete o aviso a cada ~10 s; sem aviso há 30 s = parou
-        if time.time() - ultima.get("carga_em", 0) < 30:
+        # o aviso de carga só vem no 1º minuto após ligar o cabo; ao tirar o cabo
+        # o dongle manda a % real, que desliga o "carregando"
+        if dongle and ultima.get("carregando"):
             modo += " · ⚡ carregando"
         if ultima.get("pct") is None:
             return Leitura(conectado=dongle,
@@ -217,7 +219,7 @@ class Fone:
     ARQ_ULTIMA = DADOS / "fone-ultima.json"
 
     def _salvar(self, **campos):
-        """Atualiza só os campos passados (pct/fonte/quando ou carga_em)."""
+        """Atualiza só os campos passados (pct/fonte/quando/carregando)."""
         dados = self._ultima() or {}
         dados.update(campos)
         DADOS.mkdir(parents=True, exist_ok=True)
@@ -234,8 +236,9 @@ def bateria_do_pacote(d):
     """Porta serial do dongle do H2015 Pro. Ao ligar o fone chegam:
     03 02 a1 (ligou), 03 02 a3 (conectou) e 04 00 83 00 XX (bateria).
     XX = % de bateria (confirmado contra o Bluetooth).
-    XX = 0xe4 chega a cada ~10 s enquanto o fone está no carregador e NÃO é
+    XX = 0xe4 chega a cada ~10 s durante ~1 min após ligar o cabo e NÃO é
     a porcentagem (com 40% real ele manda 0xe4), é só o aviso de carga.
+    Ao tirar o cabo chega na hora um pacote com a % real.
     Devolve a porcentagem, "carregando" ou None."""
     for i in range(1, len(d) - 2):
         if d[i - 1] == 0x00 and d[i] == 0x83 and d[i + 1] == 0x00:
